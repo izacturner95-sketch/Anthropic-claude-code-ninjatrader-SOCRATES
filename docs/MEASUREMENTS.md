@@ -1239,6 +1239,46 @@ searching noise.
 
 ---
 
+## Session levels
+
+A chart of the levels traders actually watch showed most of them missing from this
+strategy's book. It had prior day and week extremes, the overnight range, the opening range,
+pivots, swings and order blocks — but **no session opens at all**, and one combined overnight
+high/low where the market leaves three separate pairs.
+
+Of the three levels circled on that chart as the ones price reacted to — Asia Open, Prev Week
+High, and Prev 4H Low / London Low — the strategy could see exactly one.
+
+`Use session levels` adds, on the primary series:
+
+| | |
+|---|---|
+| Asia (18:00–03:00 ET) | open, high, low |
+| London (03:00–09:30) | open, high, low |
+| New York (09:30–16:00) | open, high, low |
+| Day | open |
+| Previous 4-hour bar | high, low, **mid**, and the current bar's open |
+
+All count as major levels, so they qualify for continuations under
+`Continuations on major levels only`, and they merge against existing levels at
+`Level merge (ATR)` like any other — a session low landing on a pivot stays one level rather
+than giving the detector two chances at the same wiggle.
+
+**The 4-hour extremes are new information even where pivots already existed.** A pivot is a
+calculation from the previous bar's range; the previous 4-hour high is a price the market
+traded at and turned away from. They are rarely the same number, and only one of them is
+where the orders were.
+
+**Expect more of everything.** Roughly a dozen levels join a book that drives sweep detection
+directly — the run summary's own note says level count, not penetration depth, is what sets
+the sweep rate. This is the honest way to raise trade volume: more genuine references rather
+than looser thresholds on the same ones. Whether the extra setups are as good as the existing
+ones is unmeasured, and the comparison is the usual one — per-trade dollars, not count.
+
+Ships off.
+
+---
+
 ## Three ways to cap the loss at 180 ticks
 
 They are not the same thing, and on the tick run's stop distribution they land very

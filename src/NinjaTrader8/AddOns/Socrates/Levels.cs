@@ -35,6 +35,17 @@ namespace Socrates.Market
 		SwingHigh,
 		SwingLow,
 
+		/// <summary>Where a session or period opened. Traders anchor to it all day.</summary>
+		SessionOpen,
+
+		/// <summary>The high a session or period made. Asia's high, London's high, the previous 4-hour bar's.</summary>
+		SessionHigh,
+
+		SessionLow,
+
+		/// <summary>Midpoint of a period's range - the equilibrium a retracement often finds.</summary>
+		SessionMid,
+
 		/// <summary>Bearish order block - the last up candle before a down displacement.</summary>
 		Supply,
 
@@ -47,7 +58,16 @@ namespace Socrates.Market
 		Intraday,
 		FourHour,
 		Daily,
-		Weekly
+		Weekly,
+
+		/// <summary>18:00 to 03:00 ET - the Globex open through to London's.</summary>
+		Asia,
+
+		/// <summary>03:00 to 09:30 ET.</summary>
+		London,
+
+		/// <summary>09:30 to 16:00 ET, the cash session.</summary>
+		NewYork
 	}
 
 	public sealed class Level
@@ -74,7 +94,25 @@ namespace Socrates.Market
 
 		public string Name
 		{
-			get { return string.Format("{0} {1}", Timeframe, Kind); }
+			get
+			{
+				// Session levels read as a trader names them - "Asia Low", "Prev 4H Mid" -
+				// rather than "Asia SessionLow". The logs get compared against a chart, so
+				// they should use the chart's words.
+				switch (Kind)
+				{
+					case LevelKind.SessionOpen:
+						return Timeframe + " Open";
+					case LevelKind.SessionHigh:
+						return Timeframe + " High";
+					case LevelKind.SessionLow:
+						return Timeframe + " Low";
+					case LevelKind.SessionMid:
+						return Timeframe + " Mid";
+				}
+
+				return string.Format("{0} {1}", Timeframe, Kind);
+			}
 		}
 
 		/// <summary>

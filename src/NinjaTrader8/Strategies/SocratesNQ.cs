@@ -78,6 +78,14 @@ namespace NinjaTrader.NinjaScript.Strategies
 		private int effectiveSessionEnd;
 		private int effectiveFlatten;
 		private DateTime currentSessionDate = DateTime.MinValue;
+		// Per-session open, high and low. The overnight range above is one block from 18:00
+		// to 09:30; these split it the way the market actually trades it, because Asia and
+		// London leave separate highs and lows and price reacts to each of them.
+		private double asiaOpen, asiaHigh = double.MinValue, asiaLow = double.MaxValue;
+		private double londonOpen, londonHigh = double.MinValue, londonLow = double.MaxValue;
+		private double newYorkOpen, newYorkHigh = double.MinValue, newYorkLow = double.MaxValue;
+		private double dailyOpen;
+
 		private double overnightHigh = double.MinValue;
 		private double overnightLow = double.MaxValue;
 		private double openingRangeHigh = double.MinValue;
@@ -402,6 +410,7 @@ namespace NinjaTrader.NinjaScript.Strategies
 				// --- Step 1: context ---
 				AtrPeriod = 14;
 				SwingStrength = 3;
+				UseSessionLevels = false;
 				UseFourHourPivots = true;
 				OpeningRangeMinutes = 15;
 				ZoneHalfWidthAtr = 0.25;
@@ -1570,6 +1579,9 @@ namespace NinjaTrader.NinjaScript.Strategies
 
 			flattenedForDay = false;
 			haltCloseLogged = false;
+			asiaOpen = londonOpen = newYorkOpen = dailyOpen = 0;
+			asiaHigh = londonHigh = newYorkHigh = double.MinValue;
+			asiaLow = londonLow = newYorkLow = double.MaxValue;
 			overnightHigh = double.MinValue;
 			overnightLow = double.MaxValue;
 			openingRangeHigh = double.MinValue;
@@ -1637,6 +1649,22 @@ namespace NinjaTrader.NinjaScript.Strategies
 				}
 			}
 
+			// The three sessions, tracked separately. Each records where it opened and the
+			// extremes it has reached so far; once a session ends its numbers simply stop
+			// moving, which is what makes them yesterday's reference today.
+			if (UseSessionLevels)
+			{
+				if (dailyOpen <= 0)
+					dailyOpen = Open[0];
+
+				if (timeOfDay >= 180000 || timeOfDay < 30000)
+					TrackOneSession(ref asiaOpen, ref asiaHigh, ref asiaLow);
+				else if (timeOfDay >= 30000 && timeOfDay < 93000)
+					TrackOneSession(ref londonOpen, ref londonHigh, ref londonLow);
+				else if (timeOfDay >= 93000 && timeOfDay < 160000)
+					TrackOneSession(ref newYorkOpen, ref newYorkHigh, ref newYorkLow);
+			}
+
 			int openingRangeEnd = AddMinutesToTime(93000, OpeningRangeMinutes);
 
 			if (timeOfDay >= 93000 && timeOfDay < openingRangeEnd)
@@ -1653,6 +1681,45 @@ namespace NinjaTrader.NinjaScript.Strategies
 					levelsDirty = true;
 				}
 			}
+		}
+
+		/// <summary>
+		/// One session's open, high and low. The open is taken once, on the first bar the
+		/// session sees; the extremes keep updating until the session is over.
+		/// </summary>
+		private void TrackOneSession(ref double sessionOpen, ref double sessionHigh, ref double sessionLow)
+		{
+			if (sessionOpen <= 0)
+			{
+				sessionOpen = Open[0];
+				levelsDirty = true;
+			}
+
+			if (High[0] > sessionHigh)
+			{
+				sessionHigh = High[0];
+				levelsDirty = true;
+			}
+
+			if (Low[0] < sessionLow)
+			{
+				sessionLow = Low[0];
+				levelsDirty = true;
+			}
+		}
+
+		/// <summary>Emit a session's three levels, skipping whichever have not formed yet.</summary>
+		private void AddSessionTriple(LevelTimeframe timeframe, double sessionOpen, double sessionHigh,
+			double sessionLow, double halfWidth, DateTime now)
+		{
+			if (sessionOpen > 0)
+				nq.Levels.AddSessionLevel(LevelKind.SessionOpen, timeframe, sessionOpen, halfWidth, now);
+
+			if (sessionHigh > double.MinValue)
+				nq.Levels.AddSessionLevel(LevelKind.SessionHigh, timeframe, sessionHigh, halfWidth, now);
+
+			if (sessionLow < double.MaxValue)
+				nq.Levels.AddSessionLevel(LevelKind.SessionLow, timeframe, sessionLow, halfWidth, now);
 		}
 
 		private void RebuildSessionLevels(double atr)
@@ -1716,6 +1783,30 @@ namespace NinjaTrader.NinjaScript.Strategies
 			{
 				AddPivotSet(LevelTimeframe.FourHour,
 					Highs[idxFourHour][1], Lows[idxFourHour][1], Closes[idxFourHour][1], halfWidth, now);
+
+				// The 4-hour bar's own extremes, not just the pivots derived from them. A
+				// pivot is a calculation; the previous 4-hour high is a price the market
+				// traded at and turned from, and they are rarely the same number.
+				if (UseSessionLevels)
+				{
+					double h4h = Highs[idxFourHour][1];
+					double l4h = Lows[idxFourHour][1];
+
+					nq.Levels.AddSessionLevel(LevelKind.SessionHigh, LevelTimeframe.FourHour, h4h, halfWidth, now);
+					nq.Levels.AddSessionLevel(LevelKind.SessionLow, LevelTimeframe.FourHour, l4h, halfWidth, now);
+					nq.Levels.AddSessionLevel(LevelKind.SessionMid, LevelTimeframe.FourHour, (h4h + l4h) / 2.0, halfWidth, now);
+					nq.Levels.AddSessionLevel(LevelKind.SessionOpen, LevelTimeframe.FourHour, Opens[idxFourHour][0], halfWidth, now);
+				}
+			}
+
+			if (UseSessionLevels)
+			{
+				AddSessionTriple(LevelTimeframe.Asia, asiaOpen, asiaHigh, asiaLow, halfWidth, now);
+				AddSessionTriple(LevelTimeframe.London, londonOpen, londonHigh, londonLow, halfWidth, now);
+				AddSessionTriple(LevelTimeframe.NewYork, newYorkOpen, newYorkHigh, newYorkLow, halfWidth, now);
+
+				if (dailyOpen > 0)
+					nq.Levels.AddSessionLevel(LevelKind.SessionOpen, LevelTimeframe.Daily, dailyOpen, halfWidth, now);
 			}
 
 			if (overnightHigh > double.MinValue)
@@ -4462,6 +4553,10 @@ namespace NinjaTrader.NinjaScript.Strategies
 		[Range(1, int.MaxValue)]
 		[Display(Name = "Swing strength", Description = "Bars either side needed to confirm a swing. Higher finds only major turns.", GroupName = "3. Step 1 - Context", Order = 1)]
 		public int SwingStrength { get; set; }
+
+		[NinjaScriptProperty]
+		[Display(Name = "Use session levels", Description = "Add the levels a chart shows and this strategy could not see: the Asia, London and New York opens, highs and lows, the day\'s open, and the previous 4-hour bar\'s high, low, mid and open. Price reacts to these because that is where the liquidity sits, and each one is a level the sweep detector can work with. Adds roughly a dozen levels, so expect more sweeps and more setups.", GroupName = "3. Step 1 - Context", Order = 11)]
+		public bool UseSessionLevels { get; set; }
 
 		[NinjaScriptProperty]
 		[Display(Name = "Use 4-hour pivots", GroupName = "3. Step 1 - Context", Order = 2)]
