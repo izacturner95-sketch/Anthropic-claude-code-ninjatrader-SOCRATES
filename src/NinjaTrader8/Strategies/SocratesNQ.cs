@@ -504,6 +504,9 @@ namespace NinjaTrader.NinjaScript.Strategies
 				// Off and unmeasured. Majors-only defaults on so that the first experiment
 				// is the selective form rather than one exit per freshly confirmed swing.
 				// Off: the structural stop and target are what every measurement here used.
+				PreferLevelTargets = false;
+				LevelTargetMinRewardRisk = 0.75;
+				LevelTargetMajorOnly = false;
 				ClampStopToMax = false;
 				StaticStopTicks = 0;
 				StaticTargetTicks = 0;
@@ -691,6 +694,9 @@ namespace NinjaTrader.NinjaScript.Strategies
 					RequireConfirmationClose = RequireConfirmationClose,
 					StopBufferAtr = StopBufferAtr,
 					TargetRMultiple = TargetRMultiple,
+					PreferLevelTargets = PreferLevelTargets,
+					LevelTargetMinRewardRisk = LevelTargetMinRewardRisk,
+					LevelTargetMajorOnly = LevelTargetMajorOnly,
 					// contract.TickSize rather than the platform's TickSize: Instrument is not
 					// reliably resolved this early in Configure, and both NQ and MNQ are 0.25.
 					TargetBufferPoints = TargetBufferTicks * contract.TickSize,
@@ -2673,6 +2679,9 @@ namespace NinjaTrader.NinjaScript.Strategies
 				ZoneMode, RetestZoneAtr, MaxBarsShiftToRetest, RequireConfirmationClose ? "required" : "not required"));
 			Print(string.Format("  Exits        : stop {0:N2} ATR past the previous swing, target {1} ticks short of the next one, min {2:N2}R",
 				StopBufferAtr, TargetBufferTicks, MinRewardRisk));
+			if (PreferLevelTargets)
+				Print(string.Format("  Targets      : next opposing level{0}, at least {1:N2}R away - swing only when none qualifies",
+					LevelTargetMajorOnly ? " (majors only)" : string.Empty, LevelTargetMinRewardRisk));
 			Print(string.Format("  Break even   : {0}", DescribeBreakEven()));
 			Print(string.Format("  Trail        : {0}", DescribeTrail()));
 			Print(string.Format("  Opposing exit: {0}", !ExitOnOpposingLevel ? "off"
@@ -4134,10 +4143,16 @@ namespace NinjaTrader.NinjaScript.Strategies
 			if (nq != null && nq.Sweeps.AmbiguousBars > 0)
 				Print(string.Format("  Bars sweeping both sides at once: {0} (resolved to the deeper raid)", nq.Sweeps.AmbiguousBars));
 
-			if (setup != null && setup.TargetsFromSwing + setup.TargetsFromRMultiple + setup.TargetsFromLiquidity > 0)
+			if (setup != null && setup.TargetsFromSwing + setup.TargetsFromRMultiple + setup.TargetsFromLiquidity + setup.TargetsFromLevel > 0)
 			{
-				Print(string.Format("  Targets: {0} from a previous swing, {1} from the R fallback, {2} from liquidity",
-					setup.TargetsFromSwing, setup.TargetsFromRMultiple, setup.TargetsFromLiquidity));
+				Print(string.Format("  Targets: {0} from the next level, {1} from a previous swing, {2} from the R fallback, {3} from liquidity",
+					setup.TargetsFromLevel, setup.TargetsFromSwing, setup.TargetsFromRMultiple, setup.TargetsFromLiquidity));
+
+				// Preferring levels and still landing on swings means no level was far enough
+				// away to clear the minimum - the setting is on and doing nothing.
+				if (PreferLevelTargets && setup.TargetsFromLevel * 4 < setup.TargetsFromSwing)
+					Print(string.Format("      NOTE: level targets are preferred but only {0} of {1} used one. Lower 'Level target min R:R' ({2:N2}) - the nearest level is usually closer than that.",
+						setup.TargetsFromLevel, setup.TargetsFromLevel + setup.TargetsFromSwing + setup.TargetsFromRMultiple, LevelTargetMinRewardRisk));
 
 				// The point of the change was structural targets. If the fallback dominates,
 				// the previous highs are not far enough away to pay for the stops.
@@ -4701,6 +4716,19 @@ namespace NinjaTrader.NinjaScript.Strategies
 		[NinjaScriptProperty]
 		[Display(Name = "Clamp stop to max (not refuse)", Description = "Changes what 'Max stop (ticks)' does. Off, a setup needing a wider stop is refused and the structural stop is never violated. On, the trade is taken with the stop pulled in to the maximum - the loss is capped, but the stop no longer sits below the level the setup was defending, so price can reach through it and then continue the way the trade wanted. Trade count rises; win rate is expected to fall.", GroupName = "6. Step 4 - Retest", Order = 12)]
 		public bool ClampStopToMax { get; set; }
+
+		[NinjaScriptProperty]
+		[Display(Name = "Target the next level", Description = "Aim at the next opposing level rather than the previous swing. The premise of the strategy is that price reacts at levels; if that holds on the entry it holds on the exit, and the reaction runs until it meets the next place orders are resting. Order of preference becomes level, then swing, then the R multiple. With session levels on, the book is rich enough for this to usually find one.", GroupName = "6. Step 4 - Retest", Order = 13)]
+		public bool PreferLevelTargets { get; set; }
+
+		[NinjaScriptProperty]
+		[Range(0, 20)]
+		[Display(Name = "Level target min R:R", Description = "How far a level must be to be worth aiming at, as a multiple of risk. Deliberately lower than \'Min reward:risk\' - a level two thirds of the risk away is a real destination when scalping a reaction. A level target that clears this bypasses \'Min reward:risk\', since this is that test for the level path.", GroupName = "6. Step 4 - Retest", Order = 14)]
+		public double LevelTargetMinRewardRisk { get; set; }
+
+		[NinjaScriptProperty]
+		[Display(Name = "Level target: majors only", Description = "Only aim at reference levels the whole market watches - session opens and extremes, prior day and week, pivots - not swings or order blocks. Off by default, because the nearest level is the point and a swing high is liquidity too.", GroupName = "6. Step 4 - Retest", Order = 15)]
+		public bool LevelTargetMajorOnly { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(0, 5000)]

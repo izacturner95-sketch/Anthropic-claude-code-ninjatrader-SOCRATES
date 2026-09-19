@@ -11,6 +11,7 @@
 // must align" a property of the code rather than a hope.
 
 using System;
+using System.Collections.Generic;
 using Socrates.Strategy;
 
 namespace Socrates.Market
@@ -105,6 +106,36 @@ namespace Socrates.Market
 		public double TargetRMultiple = 2.0;
 
 		/// <summary>
+		/// Aim at the next opposing level rather than the previous swing.
+		///
+		/// The premise of the whole strategy is that price reacts at levels. If that is true
+		/// on the entry it is true on the exit: the reaction runs until it meets the next
+		/// place orders are resting. A previous swing is one kind of such place; a session
+		/// open, the prior day's high or a 4-hour extreme are others, and the nearest one is
+		/// where this move ends regardless of which kind it happens to be.
+		///
+		/// Order of preference becomes level, then swing, then the R multiple.
+		/// </summary>
+		public bool PreferLevelTargets = false;
+
+		/// <summary>
+		/// Minimum distance to a level target, as a multiple of risk. Separate from
+		/// MinRewardRisk and deliberately lower: a level two thirds of the risk away is a
+		/// real destination when the strategy is scalping reactions, where the same distance
+		/// would be too close to be worth walking back to a swing for.
+		///
+		/// A level target that clears this bypasses MinRewardRisk, because this is that test
+		/// for the level path. Set both if you want the stricter of the two to apply.
+		/// </summary>
+		public double LevelTargetMinRewardRisk = 0.75;
+
+		/// <summary>
+		/// Only aim at reference levels the whole market watches, not swings or order blocks.
+		/// Off by default: the nearest level is the point, and a swing high is liquidity too.
+		/// </summary>
+		public bool LevelTargetMajorOnly = false;
+
+		/// <summary>
 		/// How far short of the previous swing to place the target, in points. "At or just
 		/// below the previous high" - the last ticks into a level are where the reversal
 		/// happens, so the exit sits in front of it rather than on it.
@@ -156,6 +187,7 @@ namespace Socrates.Market
 		private int targetsFromSwing;
 		private int targetsFromRMultiple;
 		private int targetsFromLiquidity;
+		private int targetsFromLevel;
 		private int reversalEntries;
 		private int continuationEntries;
 
@@ -207,6 +239,9 @@ namespace Socrates.Market
 		public int TargetsFromRMultiple { get { return targetsFromRMultiple; } }
 
 		public int TargetsFromLiquidity { get { return targetsFromLiquidity; } }
+
+		/// <summary>Targets taken from the next opposing level, when that path is preferred.</summary>
+		public int TargetsFromLevel { get { return targetsFromLevel; } }
 
 		/// <summary>Completed setups by kind, so the two can be judged separately rather than as one blended number.</summary>
 		public int ReversalEntries { get { return reversalEntries; } }
@@ -524,7 +559,25 @@ namespace Socrates.Market
 			double targetPrice;
 			string targetSource;
 
-			if (targetSwing.IsValid)
+			// The level path runs first when preferred, and answers a different question from
+			// the swing search below: not "where is a swing far enough to pay for this risk"
+			// but "where does this reaction meet resting orders". Nearest qualifying wins.
+			Level targetLevel = settings.PreferLevelTargets
+				? FindOpposingLevel(analyzer, close, bullish, risk)
+				: null;
+
+			bool targetFromLevel = targetLevel != null;
+
+			if (targetFromLevel)
+			{
+				targetPrice = bullish
+					? targetLevel.Price - settings.TargetBufferPoints
+					: targetLevel.Price + settings.TargetBufferPoints;
+
+				targetSource = string.Format("next level {0}", targetLevel);
+				targetsFromLevel++;
+			}
+			else if (targetSwing.IsValid)
 			{
 				targetPrice = bullish
 					? targetSwing.Price - settings.TargetBufferPoints
@@ -551,7 +604,10 @@ namespace Socrates.Market
 
 			double reward = Math.Abs(targetPrice - close);
 
-			if (settings.MinRewardRisk > 0 && reward < risk * settings.MinRewardRisk)
+			// A level target has already cleared LevelTargetMinRewardRisk, which is that
+			// path's own version of this test. Applying both would mean the stricter one
+			// silently governs and the level setting would look broken.
+			if (!targetFromLevel && settings.MinRewardRisk > 0 && reward < risk * settings.MinRewardRisk)
 			{
 				discardedPoorReward++;
 				Reset(string.Format("Reward {0:N2} against risk {1:N2} is {2:N2}R, under the {3:N2}R minimum. Setup discarded.",
@@ -654,6 +710,36 @@ namespace Socrates.Market
 		/// Target the next pool of liquidity in the trade's direction. Falls back to a 2R
 		/// target when nothing suitable is in range, so a trade is never left without one.
 		/// </summary>
+		/// <summary>
+		/// The nearest level in the trade's direction that is far enough away to be worth
+		/// aiming at. Null when nothing qualifies, which sends the caller to the swing path.
+		/// </summary>
+		private Level FindOpposingLevel(MarketAnalyzer analyzer, double entryPrice, bool bullish, double risk)
+		{
+			double searchDistance = risk * 10.0;
+			double minDistance = settings.TargetBufferPoints
+				+ (settings.LevelTargetMinRewardRisk > 0 ? risk * settings.LevelTargetMinRewardRisk : 0);
+
+			List<Level> candidates = bullish
+				? analyzer.Levels.Above(entryPrice, searchDistance)
+				: analyzer.Levels.Below(entryPrice, searchDistance);
+
+			// Sorted nearest first, so the first one that clears the minimum is the one this
+			// reaction is most likely to actually reach.
+			foreach (Level level in candidates)
+			{
+				if (settings.LevelTargetMajorOnly && !level.IsMajor)
+					continue;
+
+				double distance = bullish ? level.Price - entryPrice : entryPrice - level.Price;
+
+				if (distance >= minDistance)
+					return level;
+			}
+
+			return null;
+		}
+
 		private double FindOpposingLiquidity(MarketAnalyzer analyzer, double entryPrice, bool bullish, double risk)
 		{
 			double searchDistance = risk * 10.0;

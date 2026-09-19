@@ -1239,6 +1239,45 @@ searching noise.
 
 ---
 
+## Targeting the next opposing level
+
+The strategy's premise is that price reacts at levels. If that holds on the entry it holds
+on the exit: a reaction runs until it meets the next place orders are resting. Until now the
+target was a previous swing, chosen by walking back until one paid for the risk — which
+answers "where is a swing far enough" rather than "where does this move end".
+
+`Target the next level` reverses the order of preference to **level, then swing, then the R
+multiple**. The nearest level clearing `Level target min R:R` wins, with the same
+`Target buffer (ticks)` applied so the exit sits in front of it rather than on it.
+
+**The level path has its own minimum, deliberately lower than `Min reward:risk`** (default
+0.75 against 1.0). A level two thirds of the risk away is a real destination when the point
+is scalping a reaction, where the same distance would be too close to justify walking back
+to a swing. A level target that clears it bypasses `Min reward:risk`, because that setting
+is the swing path's version of the same test — applying both would let the stricter one
+govern silently and make the level setting look broken.
+
+This only became worth building once the session levels existed. The code had an opposing
+liquidity path all along, but it was unreachable in practice — it required
+`Target R multiple` at 0 *and* no swing far enough — and the tick run recorded **0 targets
+from liquidity** across 64 trades. With a dozen session levels in the book there is usually
+one in range.
+
+**What it is expected to do, and the measured prior.** Aiming at the nearest level shortens
+targets, and shortening targets on this strategy is a plateau: the `Min reward:risk` sweep
+raised the win rate from 41% to 44% while gross wins fell from $87,145 to $82,175, leaving
+net flat. This is a different bet from that sweep — the distance is chosen by structure
+rather than by a fixed multiple, so it can be short when the next level is close and long
+when it is far, where the sweep moved every target at once. Whether that distinction pays
+is exactly what the run will say.
+
+The summary reports the split four ways and warns when the setting is on but rarely firing,
+which means the minimum is too high for the levels actually in range.
+
+Ships off.
+
+---
+
 ## Session levels
 
 A chart of the levels traders actually watch showed most of them missing from this
