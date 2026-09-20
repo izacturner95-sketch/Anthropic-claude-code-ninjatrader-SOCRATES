@@ -1239,6 +1239,49 @@ searching noise.
 
 ---
 
+## Stop overruns are absolute, not proportional
+
+Half the trades in a tick-replay run were finishing worse than −1.05R, and the obvious
+reading was that the stops had become too tight to survive slippage: mean stop 95 ticks,
+half the book under 74, `Min stop (ticks)` still at 20. Same 20 ticks of slippage is 1.80R
+on a 25-tick stop and 1.13R on a 150-tick one, so filtering out the tightest stops should
+have fixed it.
+
+It did not. `Min stop (ticks)` 20 → 50, nothing else changed:
+
+| | Min stop 20 | Min stop 50 |
+|---|---|---|
+| Trades | 156 | 114 |
+| Win rate | 42% | 36% |
+| Profit factor | **1.47** | 1.34 |
+| Per trade | **$149** | $130 |
+| Net | **+$23,295** | +$14,865 |
+| Largest drawdown | **$7,745** | $9,390 |
+| Stops overran | 77 (49%) | 59 (**52%**) |
+
+**The overrun rate did not improve, and everything else got worse.** Removing the 42
+tightest-stopped trades cost $8,430 and made the drawdown larger — those were good trades.
+
+**The overshoot is a fixed distance, not a fixed fraction.** On both runs the trades that
+overran did so by about **37–38 ticks past the stop**, regardless of whether the stop was
+20 ticks or 50. That is gap risk: price jumping the stop by roughly nine points whatever the
+stop's size. It cannot be dodged by placing the stop differently, because the jump is the
+same either way — a wider stop just makes the same overshoot a smaller fraction of R.
+
+**This is the second time `Min stop (ticks)` has measured inert or harmful**, matching the
+earlier cash finding where 20, 75 and 100 gave identical expectancy and the counterfactual
+got *worse* as the floor rose. Settled: it is not a lever on this strategy, in either
+session, at any bar size.
+
+**What remains true about the cost.** The capped-mean gap is real and independent of the
+bucket boundary: 0.22R a trade at min stop 20, about $91 a trade, $14,000 across that run.
+It just is not addressable by stop sizing. The untested alternative is `Stop buffer (ATR)`,
+which changes how far the stop sits from the retest extreme rather than filtering setups by
+absolute size — fewer trades reaching their stop at all, rather than a better price when
+they do.
+
+---
+
 ## Targeting the next opposing level
 
 The strategy's premise is that price reacts at levels. If that holds on the entry it holds
