@@ -4154,10 +4154,14 @@ namespace NinjaTrader.NinjaScript.Strategies
 					Print(string.Format("      NOTE: level targets are preferred but only {0} of {1} used one. Lower 'Level target min R:R' ({2:N2}) - the nearest level is usually closer than that.",
 						setup.TargetsFromLevel, setup.TargetsFromLevel + setup.TargetsFromSwing + setup.TargetsFromRMultiple, LevelTargetMinRewardRisk));
 
-				// The point of the change was structural targets. If the fallback dominates,
-				// the previous highs are not far enough away to pay for the stops.
-				if (setup.TargetsFromSwing < setup.TargetsFromRMultiple + setup.TargetsFromLiquidity)
-					Print("  NOTE: most targets came from the fallback, not a previous swing. Lower 'Min reward:risk' or check stop sizes.");
+				// The point was structural targets rather than an arithmetic multiple. Levels
+				// and swings are both structural, so only the R fallback counts against that -
+				// this used to compare swings alone and cried fallback on a run where 142 of
+				// 147 targets came from the next level.
+				int structural = setup.TargetsFromLevel + setup.TargetsFromSwing;
+
+				if (structural < setup.TargetsFromRMultiple + setup.TargetsFromLiquidity)
+					Print("  NOTE: most targets came from the R fallback, not from a level or a swing. Lower 'Min reward:risk' or check stop sizes.");
 			}
 			Print("  --- of the completed setups, rejected by ---");
 			Print(string.Format("  Risk gate            : {0}", totalBlockedByRisk));
@@ -4414,8 +4418,10 @@ namespace NinjaTrader.NinjaScript.Strategies
 			{
 				Print(string.Format("  Target touched but the limit did not fill: {0} trade(s), giving up {1:N1} ticks on average.",
 					targetBackstopExits, targetBackstopGiveUpTicks / targetBackstopExits));
-				Print("      In the Strategy Analyzer this is near zero - it fills limits on touch. A large");
-				Print("      count in Market Replay is the backtest-versus-reality gap, measured.");
+				Print("      How often depends on 'Fill limit on touch': with it off - the safer setting,");
+				Print("      and the one these templates use - the backtest already requires price to");
+				Print("      trade through the target, so a count here is real missed fills, not a");
+				Print("      modelling artifact.");
 			}
 
 			if (entrySlipSamples > 0)
