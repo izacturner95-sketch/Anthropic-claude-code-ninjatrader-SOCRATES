@@ -4472,469 +4472,469 @@ namespace NinjaTrader.NinjaScript.Strategies
 		// a sizing failure, and the strategy looks broken rather than misconfigured.
 		[NinjaScriptProperty]
 		[Range(1, int.MaxValue)]
-		[Display(Name = "Fixed contracts", GroupName = "1. Position Sizing", Order = 0)]
+		[Display(Name = "Fixed contracts", GroupName = "01. Position sizing", Order = 0)]
 		public int FixedContracts { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(1, int.MaxValue)]
-		[Display(Name = "Max contracts", Description = "Hard ceiling on size. The last line of defence against a sizing bug.", GroupName = "1. Position Sizing", Order = 2)]
+		[Display(Name = "Max contracts", Description = "Hard ceiling on size. The last line of defence against a sizing bug.", GroupName = "01. Position sizing", Order = 1)]
 		public int MaxContracts { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(0.01, double.MaxValue)]
-		[Display(Name = "Tick value ($)", Description = "NQ = 5.00, MNQ = 0.50.", GroupName = "1. Position Sizing", Order = 3)]
+		[Display(Name = "Tick value ($)", Description = "NQ = 5.00, MNQ = 0.50.", GroupName = "01. Position sizing", Order = 2)]
 		public double TickValueDollars { get; set; }
 
 		[NinjaScriptProperty]
-		[Display(Name = "Scale size by confirmation strength", Description = "Reduce size when the VIX or leaders agree only weakly. Only bites when Fixed contracts is above 1.", GroupName = "1. Position Sizing", Order = 4)]
+		[Display(Name = "Scale size by confirmation strength", Description = "Reduce size when the VIX or leaders agree only weakly. Only bites when Fixed contracts is above 1.", GroupName = "01. Position sizing", Order = 3)]
 		public bool UseConfidenceSizing { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(0, 60)]
-		[Display(Name = "Fill resolution (minutes)", Description = "Entries are submitted against a series this fine, so their fills and their stop and target resolve on smaller bars than the chart's. NinjaTrader's own High resolution setting cannot be used here - it is single-series only. 0 disables it and accepts the primary bar size. Needs history at this period.", GroupName = "9. Diagnostics", Order = 3)]
+		[Display(Name = "Fill resolution (minutes)", Description = "Entries are submitted against a series this fine, so their fills and their stop and target resolve on smaller bars than the chart's. NinjaTrader's own High resolution setting cannot be used here - it is single-series only. 0 disables it and accepts the primary bar size. Needs history at this period.", GroupName = "03. Execution", Order = 0)]
 		public int FillResolutionMinutes { get; set; }
 
 		[NinjaScriptProperty]
-		[Display(Name = "Trading hours", Description = "Regular = 09:45-15:45 ET. Extended = 18:00-16:45 ET, the full Globex session. Custom uses the three times below; they are ignored otherwise.", GroupName = "2. Risk", Order = 0)]
+		[Display(Name = "Trading hours", Description = "Regular = 09:45-15:45 ET. Extended = 18:00-16:45 ET, the full Globex session. Custom uses the three times below; they are ignored otherwise.", GroupName = "02. Session and risk", Order = 0)]
 		public TradingHoursMode TradingHours { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(0, 235959)]
-		[Display(Name = "Session start (HHmmss)", Description = "Custom only. May be later than the end time, for a window that wraps midnight.", GroupName = "2. Risk", Order = 1)]
+		[Display(Name = "Session start (HHmmss)", Description = "Custom only. May be later than the end time, for a window that wraps midnight.", GroupName = "02. Session and risk", Order = 1)]
 		public int SessionStartTime { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(0, 235959)]
-		[Display(Name = "Session end (HHmmss)", Description = "Custom only.", GroupName = "2. Risk", Order = 2)]
+		[Display(Name = "Session end (HHmmss)", Description = "Custom only.", GroupName = "02. Session and risk", Order = 2)]
 		public int SessionEndTime { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(0, 235959)]
-		[Display(Name = "Flatten time (HHmmss)", Description = "Custom only. Positions are closed from here until the next session start.", GroupName = "2. Risk", Order = 3)]
+		[Display(Name = "Flatten time (HHmmss)", Description = "Custom only. Positions are closed from here until the next session start.", GroupName = "02. Session and risk", Order = 3)]
 		public int FlattenTime { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(0, double.MaxValue)]
-		[Display(Name = "Max daily loss ($)", Description = "0 disables it. When set, it halts the day once reached and refuses any entry risking more than the day has left - so it must be larger than a single stop-out or it turns away most setups.", GroupName = "2. Risk", Order = 4)]
+		[Display(Name = "Max daily loss ($)", Description = "0 disables it. When set, it halts the day once reached and refuses any entry risking more than the day has left - so it must be larger than a single stop-out or it turns away most setups.", GroupName = "02. Session and risk", Order = 4)]
 		public double MaxDailyLossDollars { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(0, double.MaxValue)]
-		[Display(Name = "Daily profit target ($)", GroupName = "2. Risk", Order = 5)]
+		[Display(Name = "Daily profit target ($)", GroupName = "02. Session and risk", Order = 5)]
 		public double DailyProfitTargetDollars { get; set; }
 
 		[NinjaScriptProperty]
-		[Display(Name = "Stop for day on profit target", GroupName = "2. Risk", Order = 6)]
+		[Display(Name = "Stop for day on profit target", GroupName = "02. Session and risk", Order = 6)]
 		public bool StopForDayOnProfitTarget { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(0, int.MaxValue)]
-		[Display(Name = "Max trades per day", Description = "0 disables.", GroupName = "2. Risk", Order = 7)]
+		[Display(Name = "Max trades per day", Description = "0 disables.", GroupName = "02. Session and risk", Order = 7)]
 		public int MaxTradesPerDay { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(0, int.MaxValue)]
-		[Display(Name = "Max consecutive losses", Description = "0 disables.", GroupName = "2. Risk", Order = 8)]
+		[Display(Name = "Max consecutive losses", Description = "0 disables.", GroupName = "02. Session and risk", Order = 8)]
 		public int MaxConsecutiveLosses { get; set; }
 
 		[NinjaScriptProperty]
-		[Display(Name = "Live entries only", Description = "No orders against historical bars. The engine still builds levels and evaluates setups on the loaded history, but entries submit only on real-time data - so enabling or re-enabling paints no simulated trades, the chart shows only fills the account took, and the summary describes the session rather than the chart. Leave OFF in the Strategy Analyzer: a backtest is entirely historical and would take no trades at all. The banner says when it is on.", GroupName = "2. Risk", Order = 8)]
+		[Display(Name = "Live entries only", Description = "No orders against historical bars. The engine still builds levels and evaluates setups on the loaded history, but entries submit only on real-time data - so enabling or re-enabling paints no simulated trades, the chart shows only fills the account took, and the summary describes the session rather than the chart. Leave OFF in the Strategy Analyzer: a backtest is entirely historical and would take no trades at all. The banner says when it is on.", GroupName = "03. Execution", Order = 1)]
 		public bool LiveEntriesOnly { get; set; }
 
 		[NinjaScriptProperty]
-		[Display(Name = "HTF filter", Description = "Only trade with the higher timeframe: longs need the HTF close above its EMA, shorts below. Same instrument, coarser bars, no external data - it behaves identically in a backtest and live. Ships off and unmeasured; test it in shadow mode first and judge refused against kept per trade.", GroupName = "8b. Higher timeframe", Order = 0)]
+		[Display(Name = "HTF filter", Description = "Only trade with the higher timeframe: longs need the HTF close above its EMA, shorts below. Same instrument, coarser bars, no external data - it behaves identically in a backtest and live. Ships off and unmeasured; test it in shadow mode first and judge refused against kept per trade.", GroupName = "12. Higher timeframe", Order = 0)]
 		public bool UseHtfFilter { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(3, 1440)]
-		[Display(Name = "HTF bar minutes", Description = "The higher timeframe's bar size. 15 asks about the last few hours' drift; 60 asks about the day.", GroupName = "8b. Higher timeframe", Order = 1)]
+		[Display(Name = "HTF bar minutes", Description = "The higher timeframe's bar size. 15 asks about the last few hours' drift; 60 asks about the day.", GroupName = "12. Higher timeframe", Order = 1)]
 		public int HtfBarMinutes { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(2, 500)]
-		[Display(Name = "HTF EMA period", Description = "Bars in the average the HTF close is compared against. 50 on 15-minute bars is roughly two cash sessions of memory.", GroupName = "8b. Higher timeframe", Order = 2)]
+		[Display(Name = "HTF EMA period", Description = "Bars in the average the HTF close is compared against. 50 on 15-minute bars is roughly two cash sessions of memory.", GroupName = "12. Higher timeframe", Order = 2)]
 		public int HtfMaPeriod { get; set; }
 
 		[NinjaScriptProperty]
-		[Display(Name = "Carry replay risk state", Description = "Off by default. Enabling a strategy replays every loaded bar and fills trades against them; those fills are simulated but still count towards the day's trade cap and still arm the consecutive-loss halt, so a strategy enabled on a morning the replay scores as two losses will refuse every real setup until the session rolls, silently. Off discards that state at the switch to live data and logs what it discarded. Turn it on only when restarting mid-session and you want the replay's approximation of trades that really happened to keep counting.", GroupName = "2. Risk", Order = 9)]
+		[Display(Name = "Carry replay risk state", Description = "Off by default. Enabling a strategy replays every loaded bar and fills trades against them; those fills are simulated but still count towards the day's trade cap and still arm the consecutive-loss halt, so a strategy enabled on a morning the replay scores as two losses will refuse every real setup until the session rolls, silently. Off discards that state at the switch to live data and logs what it discarded. Turn it on only when restarting mid-session and you want the replay's approximation of trades that really happened to keep counting.", GroupName = "03. Execution", Order = 2)]
 		public bool CarryReplayRiskState { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(1, int.MaxValue)]
-		[Display(Name = "ATR period", GroupName = "3. Step 1 - Context", Order = 0)]
+		[Display(Name = "ATR period", GroupName = "04. Step 1 - Levels", Order = 0)]
 		public int AtrPeriod { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(1, int.MaxValue)]
-		[Display(Name = "Swing strength", Description = "Bars either side needed to confirm a swing. Higher finds only major turns.", GroupName = "3. Step 1 - Context", Order = 1)]
+		[Display(Name = "Swing strength", Description = "Bars either side needed to confirm a swing. Higher finds only major turns.", GroupName = "04. Step 1 - Levels", Order = 1)]
 		public int SwingStrength { get; set; }
 
 		[NinjaScriptProperty]
-		[Display(Name = "Use session levels", Description = "Add the levels a chart shows and this strategy could not see: the Asia, London and New York opens, highs and lows, the day\'s open, and the previous 4-hour bar\'s high, low, mid and open. Price reacts to these because that is where the liquidity sits, and each one is a level the sweep detector can work with. Adds roughly a dozen levels, so expect more sweeps and more setups.", GroupName = "3. Step 1 - Context", Order = 11)]
+		[Display(Name = "Use session levels", Description = "Add the levels a chart shows and this strategy could not see: the Asia, London and New York opens, highs and lows, the day\'s open, and the previous 4-hour bar\'s high, low, mid and open. Price reacts to these because that is where the liquidity sits, and each one is a level the sweep detector can work with. Adds roughly a dozen levels, so expect more sweeps and more setups.", GroupName = "04. Step 1 - Levels", Order = 4)]
 		public bool UseSessionLevels { get; set; }
 
 		[NinjaScriptProperty]
-		[Display(Name = "Use 4-hour pivots", GroupName = "3. Step 1 - Context", Order = 2)]
+		[Display(Name = "Use 4-hour pivots", GroupName = "04. Step 1 - Levels", Order = 5)]
 		public bool UseFourHourPivots { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(1, 120)]
-		[Display(Name = "Opening range (minutes)", GroupName = "3. Step 1 - Context", Order = 3)]
+		[Display(Name = "Opening range (minutes)", GroupName = "04. Step 1 - Levels", Order = 6)]
 		public int OpeningRangeMinutes { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(0.01, 5)]
-		[Display(Name = "Zone half-width (ATR)", Description = "How wide a swing level's zone is, as a multiple of ATR.", GroupName = "3. Step 1 - Context", Order = 4)]
+		[Display(Name = "Zone half-width (ATR)", Description = "How wide a swing level's zone is, as a multiple of ATR.", GroupName = "04. Step 1 - Levels", Order = 3)]
 		public double ZoneHalfWidthAtr { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(0, 5)]
-		[Display(Name = "Level merge distance (ATR)", Description = "Session levels closer than this are one area, not several. Raise it to thin a crowded level book. 0 keeps every level.", GroupName = "3. Step 1 - Context", Order = 10)]
+		[Display(Name = "Level merge distance (ATR)", Description = "Session levels closer than this are one area, not several. Raise it to thin a crowded level book. 0 keeps every level.", GroupName = "04. Step 1 - Levels", Order = 2)]
 		public double LevelMergeAtr { get; set; }
 
 		[NinjaScriptProperty]
-		[Display(Name = "Use order blocks", Description = "Detect supply and demand as the last opposing candle before a displacement move.", GroupName = "3. Step 1 - Context", Order = 5)]
+		[Display(Name = "Use order blocks", Description = "Detect supply and demand as the last opposing candle before a displacement move.", GroupName = "04. Step 1 - Levels", Order = 7)]
 		public bool UseOrderBlocks { get; set; }
 
 		[NinjaScriptProperty]
-		[Display(Name = "Order block needs imbalance", Description = "Require a three-bar fair value gap. Off produces many more, much weaker blocks.", GroupName = "3. Step 1 - Context", Order = 6)]
+		[Display(Name = "Order block needs imbalance", Description = "Require a three-bar fair value gap. Off produces many more, much weaker blocks.", GroupName = "04. Step 1 - Levels", Order = 8)]
 		public bool OrderBlockRequireImbalance { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(0.1, 10)]
-		[Display(Name = "Order block displacement (ATR)", Description = "Minimum range of the candle that moves away from the block.", GroupName = "3. Step 1 - Context", Order = 7)]
+		[Display(Name = "Order block displacement (ATR)", Description = "Minimum range of the candle that moves away from the block.", GroupName = "04. Step 1 - Levels", Order = 9)]
 		public double OrderBlockDisplacementAtr { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(1, 50)]
-		[Display(Name = "Order block origin lookback", Description = "How far back to search for the last opposing candle.", GroupName = "3. Step 1 - Context", Order = 8)]
+		[Display(Name = "Order block origin lookback", Description = "How far back to search for the last opposing candle.", GroupName = "04. Step 1 - Levels", Order = 10)]
 		public int OrderBlockMaxLookback { get; set; }
 
 		[NinjaScriptProperty]
-		[Display(Name = "Order block zone", Description = "FullRange uses the candle's high to low. Body uses open to close - tighter entries, more misses.", GroupName = "3. Step 1 - Context", Order = 9)]
+		[Display(Name = "Order block zone", Description = "FullRange uses the candle's high to low. Body uses open to close - tighter entries, more misses.", GroupName = "04. Step 1 - Levels", Order = 11)]
 		public OrderBlockZoneMode OrderBlockZone { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(0, 5)]
-		[Display(Name = "Min penetration (ATR)", Description = "How far beyond a level price must trade for a sweep to count.", GroupName = "4. Step 2 - Liquidity", Order = 0)]
+		[Display(Name = "Min penetration (ATR)", Description = "How far beyond a level price must trade for a sweep to count.", GroupName = "05. Step 2 - Liquidity", Order = 0)]
 		public double MinPenetrationAtr { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(0, 100)]
-		[Display(Name = "Min penetration (points)", GroupName = "4. Step 2 - Liquidity", Order = 1)]
+		[Display(Name = "Min penetration (points)", GroupName = "05. Step 2 - Liquidity", Order = 1)]
 		public double MinPenetrationPoints { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(1, 100)]
-		[Display(Name = "Max bars to reclaim", Description = "Beyond this the move is a real break, not a sweep.", GroupName = "4. Step 2 - Liquidity", Order = 2)]
+		[Display(Name = "Max bars to reclaim", Description = "Beyond this the move is a real break, not a sweep.", GroupName = "05. Step 2 - Liquidity", Order = 2)]
 		public int MaxBarsToReclaim { get; set; }
 
 		[NinjaScriptProperty]
-		[Display(Name = "Trade continuations", Description = "Also trade breaks that hold: price goes through a level, does not reclaim, then retests it from the other side and carries on. Measured at -0.08R over 147 trades in its unselective form, so it ships off.", GroupName = "4. Step 2 - Liquidity", Order = 3)]
+		[Display(Name = "Trade continuations", Description = "Also trade breaks that hold: price goes through a level, does not reclaim, then retests it from the other side and carries on. Measured at -0.08R over 147 trades in its unselective form, so it ships off.", GroupName = "05. Step 2 - Liquidity", Order = 4)]
 		public bool EnableContinuations { get; set; }
 
 		[NinjaScriptProperty]
-		[Display(Name = "Trade reversals", Description = "Trade the reclaim: price pushes through a level, fails, and closes back inside. This is the original setup and the overnight session's earner - $455 a trade there, against continuations losing money. In the cash session it inverts, so turn it off to test continuations alone.", GroupName = "4. Step 2 - Liquidity", Order = 2)]
+		[Display(Name = "Trade reversals", Description = "Trade the reclaim: price pushes through a level, fails, and closes back inside. This is the original setup and the overnight session's earner - $455 a trade there, against continuations losing money. In the cash session it inverts, so turn it off to test continuations alone.", GroupName = "05. Step 2 - Liquidity", Order = 3)]
 		public bool EnableReversals { get; set; }
 
 		[NinjaScriptProperty]
-		[Display(Name = "Continuations on major levels only", Description = "Restrict continuations to prior day and week levels, pivots, the overnight and opening ranges - not swings or order blocks. With every level eligible, a break fired every seven bars and meant nothing.", GroupName = "4. Step 2 - Liquidity", Order = 4)]
+		[Display(Name = "Continuations on major levels only", Description = "Restrict continuations to prior day and week levels, pivots, the overnight and opening ranges - not swings or order blocks. With every level eligible, a break fired every seven bars and meant nothing.", GroupName = "05. Step 2 - Liquidity", Order = 5)]
 		public bool ContinuationsOnMajorLevelsOnly { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(1, 200)]
-		[Display(Name = "Max bars sweep to shift", GroupName = "5. Step 3 - Structure", Order = 0)]
+		[Display(Name = "Max bars sweep to shift", GroupName = "06. Step 3 - Structure", Order = 0)]
 		public int MaxBarsSweepToShift { get; set; }
 
 		[NinjaScriptProperty]
-		[Display(Name = "Use post-sweep swing", Description = "Break the swing formed after the sweep. Off breaks the swing that preceded it instead, which means retracing the whole prior leg and a stop that spans it.", GroupName = "5. Step 3 - Structure", Order = 1)]
+		[Display(Name = "Use post-sweep swing", Description = "Break the swing formed after the sweep. Off breaks the swing that preceded it instead, which means retracing the whole prior leg and a stop that spans it.", GroupName = "06. Step 3 - Structure", Order = 1)]
 		public bool UsePostSweepSwing { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(0, 50)]
-		[Display(Name = "Max setup risk (ATR)", Description = "Ceiling on the trade's actual risk, entry to stop, checked at entry. 0 disables.", GroupName = "5. Step 3 - Structure", Order = 3)]
+		[Display(Name = "Max setup risk (ATR)", Description = "Ceiling on the trade's actual risk, entry to stop, checked at entry. 0 disables.", GroupName = "06. Step 3 - Structure", Order = 3)]
 		public double MaxSetupRiskAtr { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(0, 50)]
-		[Display(Name = "Max structure distance (ATR)", Description = "How far the broken structure may sit from the swept extreme. A coherence test on the setup, not a risk test - the stop no longer comes from that extreme. Lower it to thin the funnel, raise it for more setups. 0 disables.", GroupName = "5. Step 3 - Structure", Order = 4)]
+		[Display(Name = "Max structure distance (ATR)", Description = "How far the broken structure may sit from the swept extreme. A coherence test on the setup, not a risk test - the stop no longer comes from that extreme. Lower it to thin the funnel, raise it for more setups. 0 disables.", GroupName = "06. Step 3 - Structure", Order = 4)]
 		public double MaxStructureDistanceAtr { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(0, 10)]
-		[Display(Name = "Min displacement (ATR)", Description = "Range of the bar that breaks structure. This is the strong-displacement test. 0 disables.", GroupName = "5. Step 3 - Structure", Order = 2)]
+		[Display(Name = "Min displacement (ATR)", Description = "Range of the bar that breaks structure. This is the strong-displacement test. 0 disables.", GroupName = "06. Step 3 - Structure", Order = 2)]
 		public double MinDisplacementAtr { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(1, 200)]
-		[Display(Name = "Max bars shift to retest", GroupName = "6. Step 4 - Retest", Order = 0)]
+		[Display(Name = "Max bars shift to retest", GroupName = "07. Step 4 - Retest", Order = 0)]
 		public int MaxBarsShiftToRetest { get; set; }
 
 		[NinjaScriptProperty]
-		[Display(Name = "Retest zone mode", GroupName = "6. Step 4 - Retest", Order = 1)]
+		[Display(Name = "Retest zone mode", GroupName = "07. Step 4 - Retest", Order = 1)]
 		public RetestZoneMode ZoneMode { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(0.01, 5)]
-		[Display(Name = "Retest zone width (ATR)", GroupName = "6. Step 4 - Retest", Order = 2)]
+		[Display(Name = "Retest zone width (ATR)", GroupName = "07. Step 4 - Retest", Order = 2)]
 		public double RetestZoneAtr { get; set; }
 
 		[NinjaScriptProperty]
-		[Display(Name = "Require confirmation close", Description = "Wait for a bar to close in the trade's direction inside the zone.", GroupName = "6. Step 4 - Retest", Order = 3)]
+		[Display(Name = "Require confirmation close", Description = "Wait for a bar to close in the trade's direction inside the zone.", GroupName = "07. Step 4 - Retest", Order = 3)]
 		public bool RequireConfirmationClose { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(0, 5)]
-		[Display(Name = "Stop buffer (ATR)", Description = "How far below the previous low the stop sits, above the previous high on a short.", GroupName = "6. Step 4 - Retest", Order = 4)]
+		[Display(Name = "Stop buffer (ATR)", Description = "How far below the previous low the stop sits, above the previous high on a short.", GroupName = "08. Stops and targets", Order = 0)]
 		public double StopBufferAtr { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(0, 200)]
-		[Display(Name = "Target buffer (ticks)", Description = "How far short of the previous high the target sits, above the previous low on a short. The last ticks into a level are where it reverses.", GroupName = "6. Step 4 - Retest", Order = 5)]
+		[Display(Name = "Target buffer (ticks)", Description = "How far short of the previous high the target sits, above the previous low on a short. The last ticks into a level are where it reverses.", GroupName = "08. Stops and targets", Order = 5)]
 		public int TargetBufferTicks { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(0, 20)]
-		[Display(Name = "Min reward:risk", Description = "Skip setups whose previous high does not pay for the stop. Also sets how far back to look: nearer swings are passed over until one is this many times the risk away. 0 disables.", GroupName = "6. Step 4 - Retest", Order = 6)]
+		[Display(Name = "Min reward:risk", Description = "Skip setups whose previous high does not pay for the stop. Also sets how far back to look: nearer swings are passed over until one is this many times the risk away. 0 disables.", GroupName = "08. Stops and targets", Order = 6)]
 		public double MinRewardRisk { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(0, 20)]
-		[Display(Name = "Target (R multiple) fallback", Description = "Used only when no previous swing is far enough away to target. 0 falls back to the next opposing liquidity level instead.", GroupName = "6. Step 4 - Retest", Order = 7)]
+		[Display(Name = "Target (R multiple) fallback", Description = "Used only when no previous swing is far enough away to target. 0 falls back to the next opposing liquidity level instead.", GroupName = "08. Stops and targets", Order = 7)]
 		public double TargetRMultiple { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(1, 1000)]
-		[Display(Name = "Min stop (ticks)", Description = "Setups with a tighter stop are skipped as noise.", GroupName = "6. Step 4 - Retest", Order = 8)]
+		[Display(Name = "Min stop (ticks)", Description = "Setups with a tighter stop are skipped as noise.", GroupName = "08. Stops and targets", Order = 1)]
 		public int MinStopTicks { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(1, 2000)]
-		[Display(Name = "Max stop (ticks)", Description = "Backstop only - 'Max setup risk (ATR)' is the real ceiling and works in the units the market moves in. The banner warns if this contradicts the daily loss limit.", GroupName = "6. Step 4 - Retest", Order = 9)]
+		[Display(Name = "Max stop (ticks)", Description = "Backstop only - 'Max setup risk (ATR)' is the real ceiling and works in the units the market moves in. The banner warns if this contradicts the daily loss limit.", GroupName = "08. Stops and targets", Order = 2)]
 		public int MaxStopTicks { get; set; }
 
 		[NinjaScriptProperty]
-		[Display(Name = "Clamp stop to max (not refuse)", Description = "Changes what 'Max stop (ticks)' does. Off, a setup needing a wider stop is refused and the structural stop is never violated. On, the trade is taken with the stop pulled in to the maximum - the loss is capped, but the stop no longer sits below the level the setup was defending, so price can reach through it and then continue the way the trade wanted. Trade count rises; win rate is expected to fall.", GroupName = "6. Step 4 - Retest", Order = 12)]
+		[Display(Name = "Clamp stop to max (not refuse)", Description = "Changes what 'Max stop (ticks)' does. Off, a setup needing a wider stop is refused and the structural stop is never violated. On, the trade is taken with the stop pulled in to the maximum - the loss is capped, but the stop no longer sits below the level the setup was defending, so price can reach through it and then continue the way the trade wanted. Trade count rises; win rate is expected to fall.", GroupName = "08. Stops and targets", Order = 3)]
 		public bool ClampStopToMax { get; set; }
 
 		[NinjaScriptProperty]
-		[Display(Name = "Target the next level", Description = "Aim at the next opposing level rather than the previous swing. The premise of the strategy is that price reacts at levels; if that holds on the entry it holds on the exit, and the reaction runs until it meets the next place orders are resting. Order of preference becomes level, then swing, then the R multiple. With session levels on, the book is rich enough for this to usually find one.", GroupName = "6. Step 4 - Retest", Order = 13)]
+		[Display(Name = "Target the next level", Description = "Aim at the next opposing level rather than the previous swing. The premise of the strategy is that price reacts at levels; if that holds on the entry it holds on the exit, and the reaction runs until it meets the next place orders are resting. Order of preference becomes level, then swing, then the R multiple. With session levels on, the book is rich enough for this to usually find one.", GroupName = "08. Stops and targets", Order = 9)]
 		public bool PreferLevelTargets { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(0, 20)]
-		[Display(Name = "Level target min R:R", Description = "How far a level must be to be worth aiming at, as a multiple of risk. Deliberately lower than \'Min reward:risk\' - a level two thirds of the risk away is a real destination when scalping a reaction. A level target that clears this bypasses \'Min reward:risk\', since this is that test for the level path.", GroupName = "6. Step 4 - Retest", Order = 14)]
+		[Display(Name = "Level target min R:R", Description = "How far a level must be to be worth aiming at, as a multiple of risk. Deliberately lower than \'Min reward:risk\' - a level two thirds of the risk away is a real destination when scalping a reaction. A level target that clears this bypasses \'Min reward:risk\', since this is that test for the level path.", GroupName = "08. Stops and targets", Order = 10)]
 		public double LevelTargetMinRewardRisk { get; set; }
 
 		[NinjaScriptProperty]
-		[Display(Name = "Level target: majors only", Description = "Only aim at reference levels the whole market watches - session opens and extremes, prior day and week, pivots - not swings or order blocks. Off by default, because the nearest level is the point and a swing high is liquidity too.", GroupName = "6. Step 4 - Retest", Order = 15)]
+		[Display(Name = "Level target: majors only", Description = "Only aim at reference levels the whole market watches - session opens and extremes, prior day and week, pivots - not swings or order blocks. Off by default, because the nearest level is the point and a swing high is liquidity too.", GroupName = "08. Stops and targets", Order = 11)]
 		public bool LevelTargetMajorOnly { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(0, 5000)]
-		[Display(Name = "Static stop (ticks)", Description = "Fixed stop distance from the entry, replacing the structural stop. 0 keeps the structural one - below the previous low plus the ATR buffer. Independent of the static target, so either can be used alone. The min/max stop band still applies, so a value outside it refuses every setup.", GroupName = "6. Step 4 - Retest", Order = 10)]
+		[Display(Name = "Static stop (ticks)", Description = "Fixed stop distance from the entry, replacing the structural stop. 0 keeps the structural one - below the previous low plus the ATR buffer. Independent of the static target, so either can be used alone. The min/max stop band still applies, so a value outside it refuses every setup.", GroupName = "08. Stops and targets", Order = 4)]
 		public int StaticStopTicks { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(0, 5000)]
-		[Display(Name = "Static target (ticks)", Description = "Fixed target distance from the entry, replacing the swing-derived target. 0 keeps the structural one. Note this bypasses 'Min reward:risk' entirely - that parameter chooses among swings, and there is no choosing left to do once the distance is fixed.", GroupName = "6. Step 4 - Retest", Order = 11)]
+		[Display(Name = "Static target (ticks)", Description = "Fixed target distance from the entry, replacing the swing-derived target. 0 keeps the structural one. Note this bypasses 'Min reward:risk' entirely - that parameter chooses among swings, and there is no choosing left to do once the distance is fixed.", GroupName = "08. Stops and targets", Order = 8)]
 		public int StaticTargetTicks { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(0, 20)]
-		[Display(Name = "Break even at (R)", Description = "Move the stop to entry once the trade is this many multiples of its original risk in profit. 0 disables this trigger. R is measured against the stop set at entry, not the one currently resting.", GroupName = "6b. Exits - Break even and trail", Order = 0)]
+		[Display(Name = "Break even at (R)", Description = "Move the stop to entry once the trade is this many multiples of its original risk in profit. 0 disables this trigger. R is measured against the stop set at entry, not the one currently resting.", GroupName = "09. Exits - break even and trail", Order = 0)]
 		public double BreakEvenTriggerR { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(0, 5000)]
-		[Display(Name = "Break even at (ticks)", Description = "Move the stop to entry once the trade is this many ticks in profit. 0 disables this trigger. Set alongside the R trigger and whichever comes first wins.", GroupName = "6b. Exits - Break even and trail", Order = 1)]
+		[Display(Name = "Break even at (ticks)", Description = "Move the stop to entry once the trade is this many ticks in profit. 0 disables this trigger. Set alongside the R trigger and whichever comes first wins.", GroupName = "09. Exits - break even and trail", Order = 1)]
 		public int BreakEvenTriggerTicks { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(0, 500)]
-		[Display(Name = "Break even offset (ticks)", Description = "Ticks beyond entry to leave the stop at, in the trade's favour. A few ticks covers commission so a break-even exit is genuinely flat rather than slightly negative.", GroupName = "6b. Exits - Break even and trail", Order = 2)]
+		[Display(Name = "Break even offset (ticks)", Description = "Ticks beyond entry to leave the stop at, in the trade's favour. A few ticks covers commission so a break-even exit is genuinely flat rather than slightly negative.", GroupName = "09. Exits - break even and trail", Order = 2)]
 		public int BreakEvenOffsetTicks { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(0, 20)]
-		[Display(Name = "Trail from (R)", Description = "Start trailing once the trade is this many multiples of its original risk in profit. 0 disables this trigger. Needs a trail distance to do anything.", GroupName = "6b. Exits - Break even and trail", Order = 3)]
+		[Display(Name = "Trail from (R)", Description = "Start trailing once the trade is this many multiples of its original risk in profit. 0 disables this trigger. Needs a trail distance to do anything.", GroupName = "09. Exits - break even and trail", Order = 3)]
 		public double TrailTriggerR { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(0, 5000)]
-		[Display(Name = "Trail from (ticks)", Description = "Start trailing once the trade is this many ticks in profit. 0 disables this trigger. Whichever of the two triggers comes first wins.", GroupName = "6b. Exits - Break even and trail", Order = 4)]
+		[Display(Name = "Trail from (ticks)", Description = "Start trailing once the trade is this many ticks in profit. 0 disables this trigger. Whichever of the two triggers comes first wins.", GroupName = "09. Exits - break even and trail", Order = 4)]
 		public int TrailTriggerTicks { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(0, 5000)]
-		[Display(Name = "Trail distance (ticks)", Description = "How far behind the best price reached the stop follows. 0 turns trailing off entirely regardless of the triggers. Tight enough and it exits every winner early; wide enough and it never fires before the target does.", GroupName = "6b. Exits - Break even and trail", Order = 5)]
+		[Display(Name = "Trail distance (ticks)", Description = "How far behind the best price reached the stop follows. 0 turns trailing off entirely regardless of the triggers. Tight enough and it exits every winner early; wide enough and it never fires before the target does.", GroupName = "09. Exits - break even and trail", Order = 5)]
 		public int TrailDistanceTicks { get; set; }
 
 		[NinjaScriptProperty]
-		[Display(Name = "Target touch backstop", Description = "If a bar reaches the target and the limit order has not filled by that bar's close, leave at market. A limit only fills when the market trades through it; a backtest fills it the moment price arrives, which is the single largest source of disagreement between the Strategy Analyzer and Market Replay. Where the backtest was right this never runs - the position is already flat. Ships off; test it in Market Replay, since the Analyzer cannot see what it fixes.", GroupName = "6b. Exits - Break even and trail", Order = 8)]
+		[Display(Name = "Target touch backstop", Description = "If a bar reaches the target and the limit order has not filled by that bar's close, leave at market. A limit only fills when the market trades through it; a backtest fills it the moment price arrives, which is the single largest source of disagreement between the Strategy Analyzer and Market Replay. Where the backtest was right this never runs - the position is already flat. Ships off; test it in Market Replay, since the Analyzer cannot see what it fixes.", GroupName = "09. Exits - break even and trail", Order = 6)]
 		public bool TargetTouchBackstop { get; set; }
 
 		[NinjaScriptProperty]
-		[Display(Name = "Exit on opposing level", Description = "Close the trade when support or resistance appears between price and the target after entry. The target was chosen against the levels known at entry; a level forming - or being re-tested, which refreshes it - inside that path is structure the premise did not include. Unmeasured, ships off. Every trigger is logged with the level's name, and the summary counts them.", GroupName = "6b. Exits - Break even and trail", Order = 6)]
+		[Display(Name = "Exit on opposing level", Description = "Close the trade when support or resistance appears between price and the target after entry. The target was chosen against the levels known at entry; a level forming - or being re-tested, which refreshes it - inside that path is structure the premise did not include. Unmeasured, ships off. Every trigger is logged with the level's name, and the summary counts them.", GroupName = "09. Exits - break even and trail", Order = 7)]
 		public bool ExitOnOpposingLevel { get; set; }
 
 		[NinjaScriptProperty]
-		[Display(Name = "Opposing level: majors only", Description = "Only exit for reference levels the whole market can see - prior day and week, pivots, the opening and overnight ranges - not for every swing or order block the book picks up. Swings form constantly; with this off, expect far more early exits.", GroupName = "6b. Exits - Break even and trail", Order = 7)]
+		[Display(Name = "Opposing level: majors only", Description = "Only exit for reference levels the whole market can see - prior day and week, pivots, the opening and overnight ranges - not for every swing or order block the book picks up. Swings form constantly; with this off, expect far more early exits.", GroupName = "09. Exits - break even and trail", Order = 8)]
 		public bool OpposingLevelMajorOnly { get; set; }
 
 		[NinjaScriptProperty]
-		[Display(Name = "VIX mode", Description = "Off, Directional (VIX must move inversely), or Strict (must also react from a key level).", GroupName = "7. Step 5 - VIX", Order = 0)]
+		[Display(Name = "VIX mode", Description = "Off, Directional (VIX must move inversely), or Strict (must also react from a key level).", GroupName = "10. Step 5 - VIX", Order = 0)]
 		public ConfirmationMode VixMode { get; set; }
 
 		[NinjaScriptProperty]
-		[Display(Name = "VIX symbol", Description = "Needs a contract, not a bare root: 'VX' alone is not an instrument name and fails at startup with Unknown instrument. 'VX ##-##' is the platform's placeholder for the front contract and is right for live. A backtest wants the contract that was front during the window being tested - VX 08-26 for June to August - because the front contract now barely existed then. ^VIX is the index, published only around the cash session, so it is dark for most of a Globex night. Set a merge policy on the instrument for continuity across rolls.", GroupName = "7. Step 5 - VIX", Order = 1)]
+		[Display(Name = "VIX symbol", Description = "Needs a contract, not a bare root: 'VX' alone is not an instrument name and fails at startup with Unknown instrument. 'VX ##-##' is the platform's placeholder for the front contract and is right for live. A backtest wants the contract that was front during the window being tested - VX 08-26 for June to August - because the front contract now barely existed then. ^VIX is the index, published only around the cash session, so it is dark for most of a Globex night. Set a merge policy on the instrument for continuity across rolls.", GroupName = "10. Step 5 - VIX", Order = 1)]
 		public string VixSymbol { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(1, 1440)]
-		[Display(Name = "VIX bar minutes", GroupName = "7. Step 5 - VIX", Order = 2)]
+		[Display(Name = "VIX bar minutes", GroupName = "10. Step 5 - VIX", Order = 2)]
 		public int VixBarMinutes { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(1, 200)]
-		[Display(Name = "VIX lookback bars", Description = "How far back to measure whether the VIX is rising or falling.", GroupName = "7. Step 5 - VIX", Order = 3)]
+		[Display(Name = "VIX lookback bars", Description = "How far back to measure whether the VIX is rising or falling.", GroupName = "10. Step 5 - VIX", Order = 3)]
 		public int VixLookbackBars { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(0, 20)]
-		[Display(Name = "VIX min move (floor)", Description = "Absolute floor in VIX points. Kept low - it only rejects a dead-flat reading.", GroupName = "7. Step 5 - VIX", Order = 4)]
+		[Display(Name = "VIX min move (floor)", Description = "Absolute floor in VIX points. Kept low - it only rejects a dead-flat reading.", GroupName = "10. Step 5 - VIX", Order = 4)]
 		public double VixMinDirectionalMove { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(0, 10)]
-		[Display(Name = "VIX min move (ATR)", Description = "The real threshold: the move must be this fraction of the VIX's own ATR. Scales with volatility, so the same test works at 3am and at midday. 0 leaves only the floor.", GroupName = "7. Step 5 - VIX", Order = 5)]
+		[Display(Name = "VIX min move (ATR)", Description = "The real threshold: the move must be this fraction of the VIX's own ATR. Scales with volatility, so the same test works at 3am and at midday. 0 leaves only the floor.", GroupName = "10. Step 5 - VIX", Order = 5)]
 		public double VixMinDirectionalMoveAtr { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(0, 10)]
-		[Display(Name = "VIX min move (% of VIX)", Description = "Non-ATR scaling: the move must be at least this percent of the VIX's own level - 0.4 means 0.06 points at VIX 15 and 0.12 at VIX 30. 0 disables it. The three thresholds compose as a max, so the strictest active one decides. Use this where the ATR term degenerates: on short bars the VIX's ATR sits below the floor and the summary says so.", GroupName = "7. Step 5 - VIX", Order = 6)]
+		[Display(Name = "VIX min move (% of VIX)", Description = "Non-ATR scaling: the move must be at least this percent of the VIX's own level - 0.4 means 0.06 points at VIX 15 and 0.12 at VIX 30. 0 disables it. The three thresholds compose as a max, so the strictest active one decides. Use this where the ATR term degenerates: on short bars the VIX's ATR sits below the floor and the summary says so.", GroupName = "10. Step 5 - VIX", Order = 6)]
 		public double VixMinDirectionalMovePercent { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(0.01, 10)]
-		[Display(Name = "VIX key level tolerance", Description = "How close the VIX must be to one of its levels to count as reacting from it. Only used in Strict mode.", GroupName = "7. Step 5 - VIX", Order = 7)]
+		[Display(Name = "VIX key level tolerance", Description = "How close the VIX must be to one of its levels to count as reacting from it. Only used in Strict mode.", GroupName = "10. Step 5 - VIX", Order = 7)]
 		public double VixKeyLevelTolerance { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(0, 1440)]
-		[Display(Name = "VIX max data age (minutes)", Description = "How old the last VIX bar may be and still confirm. 0 derives it from the bar period, which suits the ^VIX index - it either publishes or is shut. VX futures are different: the contract is open nearly 23 hours but a bar only forms when someone trades, and overnight VX can go well over an hour without a print. 90 is sized for that.", GroupName = "7. Step 5 - VIX", Order = 8)]
+		[Display(Name = "VIX max data age (minutes)", Description = "How old the last VIX bar may be and still confirm. 0 derives it from the bar period, which suits the ^VIX index - it either publishes or is shut. VX futures are different: the contract is open nearly 23 hours but a bar only forms when someone trades, and overnight VX can go well over an hour without a print. 90 is sized for that.", GroupName = "10. Step 5 - VIX", Order = 8)]
 		public int VixMaxDataAgeMinutes { get; set; }
 
 		[NinjaScriptProperty]
-		[Display(Name = "VIX skip when quiet", Description = "When the VIX has traded and then gone quiet past the age limit, skip step 5 rather than refuse the setup - the same judgement step 6 makes about a shut equity market. A source with nothing to say is not evidence against a trade, and refusing on staleness turns every thin overnight hour into a blanket ban. A symbol that has never produced a bar still fails loudly: that is a feed problem, not a quiet one.", GroupName = "7. Step 5 - VIX", Order = 9)]
+		[Display(Name = "VIX skip when quiet", Description = "When the VIX has traded and then gone quiet past the age limit, skip step 5 rather than refuse the setup - the same judgement step 6 makes about a shut equity market. A source with nothing to say is not evidence against a trade, and refusing on staleness turns every thin overnight hour into a blanket ban. A symbol that has never produced a bar still fails loudly: that is a feed problem, not a quiet one.", GroupName = "10. Step 5 - VIX", Order = 9)]
 		public bool VixSkipWhenQuiet { get; set; }
 
 		[NinjaScriptProperty]
-		[Display(Name = "VIX file", Description = "Full path to a CSV supplying the VIX, replacing the platform series entirely. Blank uses the platform. Rows are 'timestamp,open,high,low,close', and 'timestamp,close' also works. Timestamps may be epoch seconds, epoch milliseconds, or a date-time string - one carrying a zone is honoured, one without is read as UTC. This is how step 5 gets a history longer than the current VX contract has existed.", GroupName = "7. Step 5 - VIX", Order = 10)]
+		[Display(Name = "VIX file", Description = "Full path to a CSV supplying the VIX, replacing the platform series entirely. Blank uses the platform. Rows are 'timestamp,open,high,low,close', and 'timestamp,close' also works. Timestamps may be epoch seconds, epoch milliseconds, or a date-time string - one carrying a zone is honoured, one without is read as UTC. This is how step 5 gets a history longer than the current VX contract has existed.", GroupName = "10. Step 5 - VIX", Order = 10)]
 		public string VixFile { get; set; }
 
 		[NinjaScriptProperty]
-		[Display(Name = "Breadth mode", Description = "Off, or on. Strict and Directional behave identically here - neither the leader count nor the relative strength spread has a key-level test to apply, so both forms report a key level on every pass. Only step 5 distinguishes the two.", GroupName = "8. Step 6 - Leaders", Order = 0)]
+		[Display(Name = "Breadth mode", Description = "Off, or on. Strict and Directional behave identically here - neither the leader count nor the relative strength spread has a key-level test to apply, so both forms report a key level on every pass. Only step 5 distinguishes the two.", GroupName = "11. Step 6 - Leaders", Order = 0)]
 		public ConfirmationMode BreadthMode { get; set; }
 
 		[NinjaScriptProperty]
-		[Display(Name = "Breadth source", Description = "Leaders counts the named symbols individually - the measured form, but it needs equity data this feed does not carry, so in practice it needs files and files are snapshots. RelativeStrength reads the spread between the traded index and a broader one instead: the Nasdaq-100 is roughly half Magnificent 7 by weight and the S&P 500 is not, so the difference in their moves is a continuous reading of whether big tech is leading. Both are futures on this feed, so it behaves identically in a backtest and live - but it is a different test and has not been measured. In a falling market they disagree: NQ down less than ES is leadership to one and no participation to the other.", GroupName = "8. Step 6 - Leaders", Order = 1)]
+		[Display(Name = "Breadth source", Description = "Leaders counts the named symbols individually - the measured form, but it needs equity data this feed does not carry, so in practice it needs files and files are snapshots. RelativeStrength reads the spread between the traded index and a broader one instead: the Nasdaq-100 is roughly half Magnificent 7 by weight and the S&P 500 is not, so the difference in their moves is a continuous reading of whether big tech is leading. Both are futures on this feed, so it behaves identically in a backtest and live - but it is a different test and has not been measured. In a falling market they disagree: NQ down less than ES is leadership to one and no participation to the other.", GroupName = "11. Step 6 - Leaders", Order = 1)]
 		public BreadthSourceMode BreadthSource { get; set; }
 
 		[NinjaScriptProperty]
-		[Display(Name = "Comparison symbol", Description = "The broader index the traded one is measured against. Only used when Breadth source is RelativeStrength. Loaded at the chart's own bar period so both series step together.", GroupName = "8. Step 6 - Leaders", Order = 9)]
+		[Display(Name = "Comparison symbol", Description = "The broader index the traded one is measured against. Only used when Breadth source is RelativeStrength. Loaded at the chart's own bar period so both series step together.", GroupName = "11. Step 6 - Leaders", Order = 10)]
 		public string RelativeStrengthSymbol { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(1, 500)]
-		[Display(Name = "Relative strength lookback (bars)", Description = "Bars over which each index's percent move is measured before differencing them.", GroupName = "8. Step 6 - Leaders", Order = 10)]
+		[Display(Name = "Relative strength lookback (bars)", Description = "Bars over which each index's percent move is measured before differencing them.", GroupName = "11. Step 6 - Leaders", Order = 11)]
 		public int RelativeStrengthLookback { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(0, 10)]
-		[Display(Name = "Min spread (%, floor)", Description = "Absolute floor on the spread in percentage points. Kept low - it rejects a dead-flat reading rather than being the real test.", GroupName = "8. Step 6 - Leaders", Order = 11)]
+		[Display(Name = "Min spread (%, floor)", Description = "Absolute floor on the spread in percentage points. Kept low - it rejects a dead-flat reading rather than being the real test.", GroupName = "11. Step 6 - Leaders", Order = 12)]
 		public double RelativeStrengthMinSpread { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(0, 10)]
-		[Display(Name = "Min spread (multiple)", Description = "The real threshold: this fraction of the spread's own recent average size. The two indices diverge far more in a volatile session than a quiet one, so a fixed number is reachable at midday and impossible at 3am - the failure step 5's fixed threshold had.", GroupName = "8. Step 6 - Leaders", Order = 12)]
+		[Display(Name = "Min spread (multiple)", Description = "The real threshold: this fraction of the spread's own recent average size. The two indices diverge far more in a volatile session than a quiet one, so a fixed number is reachable at midday and impossible at 3am - the failure step 5's fixed threshold had.", GroupName = "11. Step 6 - Leaders", Order = 13)]
 		public double RelativeStrengthMultiple { get; set; }
 
 		[NinjaScriptProperty]
-		[Display(Name = "Leader symbols", Description = "Comma separated. CME single stock futures - SAAPL, SMSFT and so on - not the cash shares, which this feed does not carry. Each must open on a chart or the strategy will not start at all. History is contract-based and short, so a backtest with this step on truncates to the youngest of them.", GroupName = "8. Step 6 - Leaders", Order = 1)]
+		[Display(Name = "Leader symbols", Description = "Comma separated. CME single stock futures - SAAPL, SMSFT and so on - not the cash shares, which this feed does not carry. Each must open on a chart or the strategy will not start at all. History is contract-based and short, so a backtest with this step on truncates to the youngest of them.", GroupName = "11. Step 6 - Leaders", Order = 2)]
 		public string BreadthSymbols { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(1, 1440)]
-		[Display(Name = "Leader bar minutes", GroupName = "8. Step 6 - Leaders", Order = 2)]
+		[Display(Name = "Leader bar minutes", GroupName = "11. Step 6 - Leaders", Order = 3)]
 		public int BreadthBarMinutes { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(1, 50)]
-		[Display(Name = "Min leaders aligned", GroupName = "8. Step 6 - Leaders", Order = 3)]
+		[Display(Name = "Min leaders aligned", GroupName = "11. Step 6 - Leaders", Order = 4)]
 		public int BreadthMinAligned { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(0, 100)]
-		[Display(Name = "Min leader move (%)", Description = "Below this a leader counts as flat rather than participating.", GroupName = "8. Step 6 - Leaders", Order = 4)]
+		[Display(Name = "Min leader move (%)", Description = "Below this a leader counts as flat rather than participating.", GroupName = "11. Step 6 - Leaders", Order = 5)]
 		public double BreadthMinMovePercent { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(0, 1440)]
-		[Display(Name = "Leader max data age (minutes)", Description = "How stale a leader reading may be and still count. 0 derives it from the bar period, which suits a platform series - either live or absent. A delayed source needs its own number: a free equity feed fifteen minutes behind a fifteen-minute limit expires exactly as it arrives, and the step then never confirms without ever saying why.", GroupName = "8. Step 6 - Leaders", Order = 8)]
+		[Display(Name = "Leader max data age (minutes)", Description = "How stale a leader reading may be and still count. 0 derives it from the bar period, which suits a platform series - either live or absent. A delayed source needs its own number: a free equity feed fifteen minutes behind a fifteen-minute limit expires exactly as it arrives, and the step then never confirms without ever saying why.", GroupName = "11. Step 6 - Leaders", Order = 8)]
 		public int BreadthMaxDataAgeMinutes { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(0, 235959)]
-		[Display(Name = "Leaders open (HHmmss)", Description = "Step 6 applies only inside this window and is skipped outside it. Ships at 0/0, meaning around the clock: the leaders are futures and run Globex hours, so the staleness guard decides when there is nothing to read rather than the clock. Set a window to narrow it - 093000 to 160000 restricts the step to the cash session.", GroupName = "8. Step 6 - Leaders", Order = 5)]
+		[Display(Name = "Leaders open (HHmmss)", Description = "Step 6 applies only inside this window and is skipped outside it. Ships at 0/0, meaning around the clock: the leaders are futures and run Globex hours, so the staleness guard decides when there is nothing to read rather than the clock. Set a window to narrow it - 093000 to 160000 restricts the step to the cash session.", GroupName = "11. Step 6 - Leaders", Order = 6)]
 		public int BreadthActiveStart { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(0, 235959)]
-		[Display(Name = "Leaders close (HHmmss)", GroupName = "8. Step 6 - Leaders", Order = 6)]
+		[Display(Name = "Leaders close (HHmmss)", GroupName = "11. Step 6 - Leaders", Order = 7)]
 		public int BreadthActiveEnd { get; set; }
 
 		[NinjaScriptProperty]
-		[Display(Name = "Leader files", Description = "Comma separated full paths, one per leader in the same order as 'Leader symbols' - position pairs the two lists. Same row format as the VIX file. All must be present or none are used: the leaders left on platform series need contiguous data-series indices, so this is all-or-nothing for the step rather than per symbol.", GroupName = "8. Step 6 - Leaders", Order = 7)]
+		[Display(Name = "Leader files", Description = "Comma separated full paths, one per leader in the same order as 'Leader symbols' - position pairs the two lists. Same row format as the VIX file. All must be present or none are used: the leaders left on platform series need contiguous data-series indices, so this is all-or-nothing for the step rather than per symbol.", GroupName = "11. Step 6 - Leaders", Order = 9)]
 		public string LeaderFiles { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(0, 3600)]
-		[Display(Name = "File re-read (seconds)", Description = "How often a file is checked for changes while live, on a background thread. It is only re-parsed when the file's modified time has actually moved, so polling costs nothing. A backtest loads once and never checks. 0 disables re-reading entirely - right for a static file, wrong for one something is appending to.", GroupName = "9. Diagnostics", Order = 5)]
+		[Display(Name = "File re-read (seconds)", Description = "How often a file is checked for changes while live, on a background thread. It is only re-parsed when the file's modified time has actually moved, so polling costs nothing. A backtest loads once and never checks. 0 disables re-reading entirely - right for a static file, wrong for one something is appending to.", GroupName = "13. Data files", Order = 0)]
 		public int FileReloadSeconds { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(-1440, 1440)]
-		[Display(Name = "File time offset (minutes)", Description = "Correction applied to file timestamps after the UTC conversion, for a platform whose display time zone is not the machine's. Leave at 0 and read the banner: it prints each file's first row beside the chart's first bar, and the run summary reports what fraction of lookups were answered. A file an hour out loads perfectly and answers nothing.", GroupName = "9. Diagnostics", Order = 6)]
+		[Display(Name = "File time offset (minutes)", Description = "Correction applied to file timestamps after the UTC conversion, for a platform whose display time zone is not the machine's. Leave at 0 and read the banner: it prints each file's first row beside the chart's first bar, and the run summary reports what fraction of lookups were answered. A file an hour out loads perfectly and answers nothing.", GroupName = "13. Data files", Order = 1)]
 		public int FileTimeOffsetMinutes { get; set; }
 
 		[NinjaScriptProperty]
-		[Display(Name = "Show chart visuals", Description = "Draw stop and target lines, entry markers and the stats panel. Skipped automatically when there is no chart, so the Strategy Analyzer is unaffected either way.", GroupName = "10. Chart", Order = 0)]
+		[Display(Name = "Show chart visuals", Description = "Draw stop and target lines, entry markers and the stats panel. Skipped automatically when there is no chart, so the Strategy Analyzer is unaffected either way.", GroupName = "14. Chart", Order = 0)]
 		public bool ShowChartVisuals { get; set; }
 
 		[NinjaScriptProperty]
-		[Display(Name = "Show setup zones", Description = "Shade the retest zone while a setup is waiting in it.", GroupName = "10. Chart", Order = 1)]
+		[Display(Name = "Show setup zones", Description = "Shade the retest zone while a setup is waiting in it.", GroupName = "14. Chart", Order = 1)]
 		public bool ShowSetupZones { get; set; }
 
 		[NinjaScriptProperty]
-		[Display(Name = "Show stats panel", Description = "Running totals in the top-right corner.", GroupName = "10. Chart", Order = 2)]
+		[Display(Name = "Show stats panel", Description = "Running totals in the top-right corner.", GroupName = "14. Chart", Order = 2)]
 		public bool ShowStatsPanel { get; set; }
 
 		[NinjaScriptProperty]
-		[Display(Name = "Shadow confirmations", Description = "Steps 5 and 6 evaluate and record their verdict but refuse nothing - every trade is taken. The run summary then reports what the trades they would have refused actually did. This exists because both steps read contract-based data NinjaTrader does not keep across a roll, so neither can be backtested over more than the current contract's life; shadow mode measures them forward instead. It removes protection while on. Do not leave it on for a funded account.", GroupName = "9. Diagnostics", Order = 4)]
+		[Display(Name = "Shadow confirmations", Description = "Steps 5 and 6 evaluate and record their verdict but refuse nothing - every trade is taken. The run summary then reports what the trades they would have refused actually did. This exists because both steps read contract-based data NinjaTrader does not keep across a roll, so neither can be backtested over more than the current contract's life; shadow mode measures them forward instead. It removes protection while on. Do not leave it on for a funded account.", GroupName = "15. Diagnostics", Order = 3)]
 		public bool ShadowConfirmations { get; set; }
 
 		[NinjaScriptProperty]
-		[Display(Name = "Enable logging", GroupName = "9. Diagnostics", Order = 0)]
+		[Display(Name = "Enable logging", GroupName = "15. Diagnostics", Order = 0)]
 		public bool EnableLogging { get; set; }
 
 		[NinjaScriptProperty]
-		[Display(Name = "Verbose logging", Description = "Log every state transition. Useful for tuning, noisy in production.", GroupName = "9. Diagnostics", Order = 1)]
+		[Display(Name = "Verbose logging", Description = "Log every state transition. Useful for tuning, noisy in production.", GroupName = "15. Diagnostics", Order = 1)]
 		public bool VerboseLogging { get; set; }
 
 		[NinjaScriptProperty]
 		[Range(0, int.MaxValue)]
-		[Display(Name = "Status every N bars", Description = "Heartbeat line showing bar count, levels, setup state and the day's funnel. 0 disables.", GroupName = "9. Diagnostics", Order = 2)]
+		[Display(Name = "Status every N bars", Description = "Heartbeat line showing bar count, levels, setup state and the day's funnel. 0 disables.", GroupName = "15. Diagnostics", Order = 2)]
 		public int StatusEveryBars { get; set; }
 
 		#endregion
